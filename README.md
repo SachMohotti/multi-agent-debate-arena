@@ -1,16 +1,16 @@
 # Multi-Agent Domain Expert Debate Arena
 
-A local Streamlit application that simulates a structured debate between three domain expert agents to help you work through complex decisions. Pose a hard problem—such as whether to move authentication to a third-party provider—and watch experts argue their positions before a moderator synthesizes a final recommendation.
+A local Streamlit application that simulates a structured debate between four domain expert agents to help you work through complex engineering decisions. Pose a hard problem—such as whether to replace batch ETL with streaming before a launch—and watch experts argue their positions before a moderator synthesizes a final recommendation.
 
 ## Objective
 
-The app runs a multi-round debate driven by distinct expert personas (for example: Technical Architect, Security Lead, Product Manager). Each round builds on the last until a moderator agent consolidates the discussion into actionable next steps.
+The app runs a multi-round debate driven by distinct expert personas. Each round builds on the last until a moderator agent consolidates the discussion into actionable next steps.
 
 ## Tech Stack
 
 | Layer | Choice |
 | --- | --- |
-| Language | Python |
+| Language | Python 3.10+ |
 | UI | [Streamlit](https://streamlit.io/) |
 | LLM | OpenAI (GPT-4o) or Anthropic (Claude 3.5 Sonnet) via standard API |
 | State | Streamlit session state |
@@ -18,41 +18,39 @@ The app runs a multi-round debate driven by distinct expert personas (for exampl
 ## Core Features
 
 - **Topic input** — Text area for your “hard decision” question.
-- **Persona configuration** — Pre-defined system prompts for three experts plus a moderator.
+- **Four expert personas** — Fixed roles with distinct philosophies and conflict styles.
 - **Sequential debate loop**
   - **Round 1:** Each expert gives an initial take.
   - **Round 2:** Experts critique and respond to one another.
   - **Round 3:** The moderator synthesizes the debate into a final recommendation.
-- **Real-time streaming** — Thoughts and responses appear as they are generated.
-- **API configuration** — Sidebar for API key and provider selection.
+- **API configuration** — Sidebar for API key, provider, and model selection.
 
 ## Expert Personas
 
-| Role | Focus |
+| Role | Philosophy (summary) |
 | --- | --- |
-| **Architect** | Scalability, technical debt, infrastructure |
-| **Security** | Vulnerabilities, compliance, data privacy |
-| **Product** | Time-to-market, user experience, ROI |
-| **Moderator** | Consensus and actionable next steps (Round 3 only) |
+| **Pragmatic Architect** | Maintainable, scalable, readable code; opposes hacky stacks and tech debt |
+| **Move-Fast Engineer** | Ship today, optimize later; frustrated by over-engineering |
+| **Data Scientist** | Data accuracy and model performance above all; skeptical of code-heavy fixes |
+| **Reliability Lead** | If it’s not secure, it’s not ready; flags vulnerabilities and cost |
+| **Moderator** | Neutral synthesis with trade-offs and next steps (Round 3 only) |
 
-Debate API calls run **sequentially** so the flow stays simple and stateful across rounds.
+Debate API calls run **sequentially** in a fixed order so context carries across rounds.
 
 ## UI Layout
 
-- **Sidebar** — API key and expert/provider settings.
-- **Main area** — Chat-like transcript of the debate.
-- **Bottom** — Final synthesis in a distinct panel (separate background) after the moderator round.
+- **Sidebar** — Provider, API key, model override, start button, and debate status.
+- **Main area** — Topic input and scrollable debate transcript (color-coded by persona).
+- **Bottom** — Final synthesis in a bordered panel after the moderator round.
 
 ## Getting Started
-
-> Phase 0: application code is not yet in this repository. See [PRDs/Phase-0_Initial.md](PRDs/Phase-0_Initial.md) for the full product spec.
 
 **Prerequisites**
 
 - Python 3.10+
 - An API key for [OpenAI](https://platform.openai.com/) and/or [Anthropic](https://console.anthropic.com/)
 
-**Planned setup** (once the app is implemented)
+**Setup**
 
 ```bash
 python -m venv .venv
@@ -65,13 +63,28 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Configure your provider and API key in the sidebar when the app starts.
+Configure your provider and API key in the sidebar, enter a decision topic, and click **Start debate**.
+
+**Tests** (optional)
+
+```bash
+pip install pytest
+pytest tests/
+```
 
 ## Project Structure
 
 | Path | Description |
 | --- | --- |
-| `PRDs/Phase-0_Initial.md` | Phase 0 product requirements |
+| `app.py` | Streamlit entrypoint |
+| `personas.py` | Expert and moderator system prompts |
+| `debate.py` | Three-round debate orchestration |
+| `llm_client.py` | OpenAI / Anthropic client wrapper |
+| `requirements.txt` | Python dependencies |
+| `tests/test_debate.py` | Unit tests for transcript helpers |
+| `Documentation/PHASE-CHANGELOG.md` | Phase-by-phase change log |
+| `Documentation/PRDs/Phase-0_Initial-PRD.md` | Phase 0 product requirements |
+| `Documentation/PRDs/Phase-1_MVP-PRD.md` | Phase 1 MVP requirements |
 | `README.md` | This file |
 
 ## License

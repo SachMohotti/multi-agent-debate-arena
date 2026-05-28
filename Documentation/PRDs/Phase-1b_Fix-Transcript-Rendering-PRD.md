@@ -1,4 +1,4 @@
-# PRD: Phase 1 Fix — Nine Non-Streaming API Calls (One Message per Call)
+# PRD: Phase 1b — Nine Non-Streaming API Calls (One Message per Call)
 
 ## 1. Overview
 
@@ -6,7 +6,7 @@
 
 | Field | Value |
 | --- | --- |
-| **Phase** | 1 (follow-on work unit — separate from [Phase-1_MVP-PRD.md](Phase-1_MVP-PRD.md)) |
+| **Phase** | 1b (follow-on work unit — separate from [Phase-1a_MVP-PRD.md](Phase-1a_MVP-PRD.md)) |
 | **Type** | Bugfix / simplification |
 | **Implementation** | Not started (this document specifies the fix only) |
 
@@ -18,9 +18,9 @@ A full debate must use **exactly nine simple, non-streaming LLM API calls**—on
 
 **LLM streaming is not required for this application.** Debates are short, sequential, and turn-based. Non-streaming requests are simpler, easier to debug, and map 1:1 to transcript entries.
 
-### 1.4 Relationship to Phase 1 MVP PRD
+### 1.4 Relationship to Phase 1a MVP PRD
 
-This is a **separate PRD for a separate work unit**. [Phase-1_MVP-PRD.md](Phase-1_MVP-PRD.md) remains unchanged when this fix ships—it records the MVP as originally specified (including optional streaming in §4.4).
+This is a **separate PRD for a separate work unit**. [Phase-1a_MVP-PRD.md](Phase-1a_MVP-PRD.md) remains unchanged when this fix ships—it records the MVP as originally specified (including optional streaming in §4.4).
 
 - **This document** is the sole spec for the fix: nine non-streaming API calls, one UI block per call.
 - Where the MVP PRD allowed token streaming, this fix **supersedes that for implementation only**; do not edit the MVP PRD to reflect the fix.
@@ -251,7 +251,7 @@ Update only documents tied to **this** work unit:
 - **PHASE-CHANGELOG.md** — Note removal of LLM streaming; nine non-streaming API calls; transcript fix complete.
 - **README.md** — Core features list without “streaming responses.”
 
-**Do not update** [Phase-1_MVP-PRD.md](Phase-1_MVP-PRD.md). Separate PRDs are separate work units; the MVP PRD stays as the historical MVP specification.
+**Do not update** [Phase-1a_MVP-PRD.md](Phase-1a_MVP-PRD.md). Separate PRDs are separate work units; the MVP PRD stays as the historical MVP specification.
 
 ---
 

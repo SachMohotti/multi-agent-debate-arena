@@ -7,8 +7,8 @@ from typing import Literal
 Provider = Literal["OpenAI", "Anthropic"]
 
 DEFAULT_MODELS: dict[Provider, str] = {
-    "OpenAI": "gpt-4o",
-    "Anthropic": "claude-3-5-sonnet-20241022",
+    "OpenAI": "gpt-5.4",
+    "Anthropic": "claude-sonnet-4-6",
 }
 
 

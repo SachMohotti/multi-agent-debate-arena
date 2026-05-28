@@ -1,12 +1,12 @@
-# PRD: Phase 1 — MVP (Multi-Agent Domain Expert Debate Arena)
+# PRD: Phase 1a — MVP (Multi-Agent Domain Expert Debate Arena)
 
 ## 1. Overview
 
 ### 1.1 Relationship to Phase 0
 
-[Phase 0](Phase-0_Initial-PRD.md) defined the product vision, tech stack, and debate format. **Phase 1 delivers a runnable MVP**: a local Streamlit app where four fixed expert personas debate a user-supplied question across three rounds, ending with a moderator synthesis.
+[Phase 0](Phase-0_Initial-PRD.md) defined the product vision, tech stack, and debate format. **Phase 1a delivers a runnable MVP**: a local Streamlit app where four fixed expert personas debate a user-supplied question across three rounds, ending with a moderator synthesis.
 
-### 1.2 Phase 1 objective
+### 1.2 Phase 1a objective
 
 Ship the smallest end-to-end version of the Debate Arena that:
 
@@ -45,7 +45,7 @@ Ship the smallest end-to-end version of the Debate Arena that:
 
 ---
 
-## 3. Expert personas (Phase 1)
+## 3. Expert personas (Phase 1a)
 
 Four debate agents participate in Rounds 1–2. A **Moderator** runs only in Round 3.
 
@@ -295,7 +295,8 @@ multi-agent-debate-arena/
 └── Documentation/
     └── PRDs/
         ├── Phase-0_Initial-PRD.md
-        └── Phase-1_MVP-PRD.md
+        ├── Phase-1a_MVP-PRD.md
+        └── Phase-1b_Fix-Transcript-Rendering-PRD.md
 ```
 
 ### 7.2 Module responsibilities
@@ -359,11 +360,11 @@ Automated tests are optional for Phase 1; if added, prefer unit tests for `debat
 ## 10. Documentation updates (when MVP ships)
 
 - Update root `README.md`: personas table, project structure, remove “code not yet in repo” note, working Getting Started commands.
-- Add **Phase 1** section to `Documentation/PHASE-CHANGELOG.md` with files added and summary.
+- Add **Phase 1a** section to `Documentation/PHASE-CHANGELOG.md` with files added and summary.
 
 ---
 
-## 11. Phase 1 deliverables checklist
+## 11. Phase 1a deliverables checklist
 
 | Deliverable | Required |
 | --- | --- |

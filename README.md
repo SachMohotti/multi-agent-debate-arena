@@ -82,9 +82,16 @@ pytest tests/
 | `llm_client.py` | OpenAI / Anthropic client wrapper |
 | `requirements.txt` | Python dependencies |
 | `tests/test_debate.py` | Unit tests for transcript helpers |
-| `Documentation/PHASE-CHANGELOG.md` | Phase-by-phase change log |
+| `Documentation/PHASE-CHANGELOG.md` | Phase-by-phase change log and roadmap |
 | `Documentation/PRDs/Phase-0_Initial-PRD.md` | Phase 0 product requirements |
-| `Documentation/PRDs/Phase-1_MVP-PRD.md` | Phase 1 MVP requirements |
+| `Documentation/PRDs/Phase-1a_MVP-PRD.md` | Phase 1a MVP requirements |
+| `Documentation/PRDs/Phase-1b_Fix-Transcript-Rendering-PRD.md` | Phase 1b transcript fix |
+| `Documentation/PRDs/Phase-2a_Cost-Optimisation-PRD.md` | Phase 2a cost optimisation (planned) |
+| `Documentation/PRDs/Phase-2b_Transcript-Formatting-PRD.md` | Phase 2b formatting (planned) |
+| `Documentation/PRDs/Phase-3a_Synthesis-Export-PRD.md` | Phase 3a synthesis export (planned) |
+| `Documentation/PRDs/Phase-3b_Configurable-Agents-PRD.md` | Phase 3b expert selection (planned) |
+| `Documentation/PRDs/Phase-3c_Custom-Agents-PRD.md` | Phase 3c custom agents (planned) |
+| `Documentation/PRDs/Phase-4a_Continue-Conversation-PRD.md` | Phase 4a continue conversation (planned) |
 | `README.md` | This file |
 
 ## License

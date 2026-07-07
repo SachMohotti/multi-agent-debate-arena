@@ -32,7 +32,7 @@ Rules:
 - Argue from your philosophy even when it conflicts with other experts.
 - Be specific to the user's decision topic; avoid generic platitudes.
 - In Round 2, name at least one other expert (by role) and challenge or build on their Round 1 position.
-- Keep responses between 150 and 250 words unless the user topic requires a short list of risks.""",
+- Keep responses between 120 and 180 words unless the user topic requires a short list of risks.""",
     ),
     Persona(
         id="engineer",
@@ -50,7 +50,7 @@ Rules:
 - Argue from your philosophy even when it conflicts with other experts.
 - Be specific to the user's decision topic; avoid generic platitudes.
 - In Round 2, name at least one other expert (by role) and challenge or build on their Round 1 position.
-- Keep responses between 150 and 250 words.""",
+- Keep responses between 120 and 180 words.""",
     ),
     Persona(
         id="data_scientist",
@@ -68,7 +68,7 @@ Rules:
 - Argue from your philosophy even when it conflicts with other experts.
 - Be specific to the user's decision topic; avoid generic platitudes.
 - In Round 2, name at least one other expert (by role) and challenge or build on their Round 1 position.
-- Keep responses between 150 and 250 words.""",
+- Keep responses between 120 and 180 words.""",
     ),
     Persona(
         id="reliability",
@@ -86,7 +86,7 @@ Rules:
 - Argue from your philosophy even when it conflicts with other experts.
 - Be specific to the user's decision topic; avoid generic platitudes.
 - In Round 2, name at least one other expert (by role) and challenge or build on their Round 1 position.
-- Keep responses between 150 and 250 words.""",
+- Keep responses between 120 and 180 words.""",
     ),
 )
 
@@ -113,7 +113,7 @@ Produce a synthesis for the user's decision topic with these sections (use these
 
 Next steps must be a numbered list of 3–5 concrete, actionable items.
 Be balanced: acknowledge where the Reliability Lead and Architect raised real risks, where the Engineer prioritized speed, and where the Data Scientist raised data concerns.
-Keep the full response under 400 words.""",
+Keep the full response under 350 words.""",
 )
 
 PERSONA_BY_ID = {p.id: p for p in (*EXPERTS, MODERATOR)}

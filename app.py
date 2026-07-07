@@ -8,12 +8,13 @@ import streamlit as st
 
 from debate import (
     DEBATE_CALL_COUNT,
+    CallUsage,
     advance_debate_step,
     message_from_dict,
     message_to_dict,
     step_persona_and_round,
 )
-from llm_client import LLMError, Provider, default_model
+from llm_client import TIER_CHOICES, LLMError, default_model, estimate_cost_usd, parse_tier_choice
 from personas import PERSONA_BY_ID
 
 EXAMPLE_TOPIC = (
@@ -40,6 +41,7 @@ def init_session_state() -> None:
         "debate_provider": "OpenAI",
         "debate_api_key": "",
         "debate_model": "",
+        "usage_log": [],
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -79,6 +81,18 @@ def render_transcript() -> None:
         render_message_card(msg)
 
 
+def _estimate_debate_cost(usage_log: list[dict]) -> float | None:
+    """Sum per-call cost estimates; None if no call reported usage."""
+    total = 0.0
+    counted = False
+    for entry in usage_log:
+        cost = estimate_cost_usd(entry["model"], entry["input_tokens"], entry["output_tokens"])
+        if cost is not None:
+            total += cost
+            counted = True
+    return total if counted else None
+
+
 def render_synthesis_panel(synthesis: str) -> None:
     st.subheader("Final synthesis")
     with st.container(border=True):
@@ -102,14 +116,25 @@ def main() -> None:
 
     with st.sidebar:
         st.header("Configuration")
-        provider: Provider = st.selectbox("Provider", ["OpenAI", "Anthropic"])
+        tier_choice = st.selectbox("Provider tier", list(TIER_CHOICES.keys()))
+        provider, tier = parse_tier_choice(tier_choice)
         api_key = st.text_input("API key", type="password")
-        model_default = default_model(provider)
+        model_default = default_model(provider, tier)
         model = st.text_input("Model", value=model_default)
+        st.caption(
+            "Economy tiers cost less per call and produce shorter, less nuanced answers; "
+            "Expert tiers cost more but reason more thoroughly."
+        )
 
         st.divider()
         status = st.session_state.debate_status
         st.metric("Debate status", STATUS_LABELS.get(status, status))
+
+        if status == "complete" and st.session_state.usage_log:
+            cost = _estimate_debate_cost(st.session_state.usage_log)
+            if cost is not None:
+                st.metric("Estimated cost", f"${cost:.4f}")
+                st.caption("Rough estimate from token usage; check your provider dashboard for actual spend.")
 
         start = st.button(
             "Start debate",
@@ -147,6 +172,7 @@ def main() -> None:
             st.session_state.debate_provider = provider
             st.session_state.debate_api_key = api_key.strip()
             st.session_state.debate_model = model.strip()
+            st.session_state.usage_log = []
             st.rerun()
 
     with transcript_area:
@@ -163,6 +189,16 @@ def main() -> None:
             def spinner_factory(p, r):
                 return st.spinner(f"{p.name} — Round {r}…")
 
+            def on_usage(usage: CallUsage) -> None:
+                st.session_state.usage_log.append(
+                    {
+                        "persona_id": usage.persona_id,
+                        "model": usage.model,
+                        "input_tokens": usage.input_tokens,
+                        "output_tokens": usage.output_tokens,
+                    }
+                )
+
             try:
                 messages = [message_from_dict(d) for d in st.session_state.messages]
                 messages, synthesis, next_step = advance_debate_step(
@@ -173,6 +209,7 @@ def main() -> None:
                     messages,
                     step,
                     spinner_factory=spinner_factory,
+                    on_usage=on_usage,
                 )
                 if step < 8:
                     st.session_state.messages.append(message_to_dict(messages[-1]))

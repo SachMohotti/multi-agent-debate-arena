@@ -1,6 +1,11 @@
 """Unit tests for debate prompt and transcript helpers (no live API calls)."""
 
-from debate import DebateMessage, build_user_message, format_round_transcript
+from debate import (
+    DebateMessage,
+    build_user_message,
+    format_round_transcript,
+    truncate_transcript_block,
+)
 
 
 def test_format_round_transcript_labels_speakers():
@@ -43,3 +48,26 @@ def test_build_user_message_round_3_moderator():
     assert "Round 1 transcript:\nR1" in msg
     assert "Round 2 transcript:\nR2" in msg
     assert "Synthesize" in msg
+
+
+def test_truncate_transcript_block_short_text_unchanged():
+    text = "Short response."
+    assert truncate_transcript_block(text, max_chars=800) == text
+
+
+def test_truncate_transcript_block_long_text_truncated_with_ellipsis():
+    text = "a" * 1000
+    truncated = truncate_transcript_block(text, max_chars=800)
+    assert len(truncated) == 801
+    assert truncated.endswith("…")
+    assert truncated.startswith("a" * 800)
+
+
+def test_format_round_transcript_truncates_long_blocks_but_keeps_labels():
+    messages = [
+        DebateMessage(1, "architect", "The Pragmatic Architect", "x" * 1000),
+    ]
+    transcript = format_round_transcript(messages, 1, max_chars=800)
+    assert transcript.startswith("The Pragmatic Architect:\n")
+    assert transcript.endswith("…")
+    assert "x" * 1000 not in transcript

@@ -7,7 +7,13 @@ from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from typing import Any
 
-from llm_client import LLMError, Provider, chat
+from llm_client import (
+    DEFAULT_EXPERT_MAX_TOKENS,
+    DEFAULT_MODERATOR_MAX_TOKENS,
+    LLMError,
+    Provider,
+    chat,
+)
 from personas import EXPERTS, MODERATOR, Persona
 
 
@@ -19,12 +25,22 @@ class DebateMessage:
     content: str
 
 
+@dataclass
+class CallUsage:
+    persona_id: str
+    model: str
+    input_tokens: int | None
+    output_tokens: int | None
+
+
 OnMessageStart = Callable[[Persona, int], None]
 OnMessageComplete = Callable[[DebateMessage], None]
 OnSynthesisComplete = Callable[[str], None]
+OnUsage = Callable[[CallUsage], None]
 SpinnerFactory = Callable[[Persona, int], AbstractContextManager[None]]
 
 DEBATE_CALL_COUNT = 9
+TRANSCRIPT_BLOCK_MAX_CHARS = 800
 
 
 def step_persona_and_round(step: int) -> tuple[Persona, int]:
@@ -43,6 +59,7 @@ def advance_debate_step(
     step: int,
     *,
     spinner_factory: SpinnerFactory | None = None,
+    on_usage: OnUsage | None = None,
 ) -> tuple[list[DebateMessage], str, int]:
     """
     Run a single LLM call at `step` (0–8).
@@ -67,6 +84,7 @@ def advance_debate_step(
             user_message,
             round_num,
             spinner_factory=spinner_factory,
+            on_usage=on_usage,
         )
         messages.append(
             DebateMessage(
@@ -94,16 +112,29 @@ def advance_debate_step(
         moderator_user,
         3,
         spinner_factory=spinner_factory,
+        on_usage=on_usage,
     )
     return messages, synthesis, DEBATE_CALL_COUNT
 
 
-def format_round_transcript(messages: list[DebateMessage], round_num: int) -> str:
-    """Format messages for a single round as labeled speaker blocks."""
+def truncate_transcript_block(text: str, max_chars: int = TRANSCRIPT_BLOCK_MAX_CHARS) -> str:
+    """Truncate a single speaker's content to max_chars, appending an ellipsis if cut."""
+    if len(text) <= max_chars:
+        return text
+    return text[:max_chars].rstrip() + "…"
+
+
+def format_round_transcript(
+    messages: list[DebateMessage],
+    round_num: int,
+    max_chars: int = TRANSCRIPT_BLOCK_MAX_CHARS,
+) -> str:
+    """Format messages for a single round as labeled, length-capped speaker blocks."""
     blocks: list[str] = []
     for msg in messages:
         if msg.round == round_num:
-            blocks.append(f"{msg.persona_name}:\n{msg.content}")
+            content = truncate_transcript_block(msg.content, max_chars)
+            blocks.append(f"{msg.persona_name}:\n{content}")
     return "\n\n".join(blocks)
 
 
@@ -142,21 +173,33 @@ def _complete(
     round_num: int,
     *,
     spinner_factory: SpinnerFactory | None = None,
+    on_usage: OnUsage | None = None,
 ) -> str:
     """One non-streaming LLM call; optional spinner wraps the request."""
+    max_tokens = DEFAULT_MODERATOR_MAX_TOKENS if persona is MODERATOR else DEFAULT_EXPERT_MAX_TOKENS
 
     def _invoke() -> str:
         try:
-            content = chat(
+            result = chat(
                 provider,
                 api_key,
                 model,
                 persona.system_prompt,
                 user_message,
+                max_tokens=max_tokens,
             )
-            if not content.strip():
+            if not result.content.strip():
                 raise LLMError(f"{persona.name} returned an empty response. Try again.")
-            return content.strip()
+            if on_usage:
+                on_usage(
+                    CallUsage(
+                        persona_id=persona.id,
+                        model=model,
+                        input_tokens=result.input_tokens,
+                        output_tokens=result.output_tokens,
+                    )
+                )
+            return result.content.strip()
         except LLMError:
             raise
         except Exception as exc:
@@ -179,6 +222,7 @@ def run_debate(
     on_message_complete: OnMessageComplete | None = None,
     on_synthesis_complete: OnSynthesisComplete | None = None,
     spinner_factory: SpinnerFactory | None = None,
+    on_usage: OnUsage | None = None,
 ) -> tuple[list[DebateMessage], str]:
     """
     Run a full three-round debate. Returns (expert messages, synthesis).
@@ -202,6 +246,7 @@ def run_debate(
             messages,
             step,
             spinner_factory=spinner_factory,
+            on_usage=on_usage,
         )
 
         if step < 8:

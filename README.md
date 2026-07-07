@@ -23,7 +23,8 @@ The app runs a multi-round debate driven by distinct expert personas. Each round
   - **Round 1:** Each expert gives an initial take.
   - **Round 2:** Experts critique and respond to one another.
   - **Round 3:** The moderator synthesizes the debate into a final recommendation.
-- **API configuration** — Sidebar for API key, provider, and model selection.
+- **API configuration** — Sidebar for API key, provider tier, and model selection.
+- **Cost controls** — Capped output tokens, tightened persona word limits, and Round 2–3 transcript truncation keep spend down without changing the debate structure.
 
 ## Expert Personas
 
@@ -37,9 +38,28 @@ The app runs a multi-round debate driven by distinct expert personas. Each round
 
 Debate API calls run **sequentially** in a fixed order so context carries across rounds.
 
+## Provider Tiers and Cost
+
+Each provider offers an **Expert** and an **Economy** tier, selectable in the sidebar:
+
+| Tier | OpenAI model | Anthropic model | Trade-off |
+| --- | --- | --- | --- |
+| **Expert** | `gpt-5.4` | `claude-sonnet-4-6` | Highest quality reasoning and Round 2 rebuttals; highest cost per run |
+| **Economy** | `gpt-5.4-mini` | `claude-haiku-4-5` | Noticeably cheaper per run; responses are shorter and less nuanced but still complete all 9 calls |
+
+Selecting a tier sets the sidebar **Model** field to that tier's default; you can still type a different model id to override it.
+
+Cost per full debate (9 calls) is kept down by:
+
+- Capping output tokens per call (512 for experts, 768 for the moderator).
+- Tighter persona word limits (120–180 words for experts, ≤350 for the moderator).
+- Truncating each speaker's block to 800 characters when replaying Round 1/Round 2 transcripts into later prompts (the on-screen transcript itself is never truncated).
+
+After a debate completes, the sidebar shows a rough **Estimated cost** based on token usage reported by the provider — treat it as a ballpark, not a bill; check your provider dashboard for actual spend.
+
 ## UI Layout
 
-- **Sidebar** — Provider, API key, model override, start button, and debate status.
+- **Sidebar** — Provider tier, API key, model override, start button, debate status, and estimated cost.
 - **Main area** — Topic input and scrollable debate transcript (color-coded by persona).
 - **Bottom** — Final synthesis in a bordered panel after the moderator round.
 
@@ -86,7 +106,7 @@ pytest tests/
 | `Documentation/PRDs/Phase-0_Initial-PRD.md` | Phase 0 product requirements |
 | `Documentation/PRDs/Phase-1a_MVP-PRD.md` | Phase 1a MVP requirements |
 | `Documentation/PRDs/Phase-1b_Fix-Transcript-Rendering-PRD.md` | Phase 1b transcript fix |
-| `Documentation/PRDs/Phase-2a_Cost-Optimisation-PRD.md` | Phase 2a cost optimisation (planned) |
+| `Documentation/PRDs/Phase-2a_Cost-Optimisation-PRD.md` | Phase 2a cost optimisation |
 | `Documentation/PRDs/Phase-2b_Transcript-Formatting-PRD.md` | Phase 2b formatting (planned) |
 | `Documentation/PRDs/Phase-3a_Synthesis-Export-PRD.md` | Phase 3a synthesis export (planned) |
 | `Documentation/PRDs/Phase-3b_Configurable-Agents-PRD.md` | Phase 3b expert selection (planned) |

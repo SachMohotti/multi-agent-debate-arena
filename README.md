@@ -1,6 +1,10 @@
 # Multi-Agent Domain Expert Debate Arena
 
-A local Streamlit application that simulates a structured debate between four domain expert agents to help you work through complex engineering decisions. Pose a hard problem—such as whether to replace batch ETL with streaming before a launch—and watch experts argue their positions before a moderator synthesizes a final recommendation.
+A local Streamlit application that simulates a structured debate between four domain expert agents to help you work through complex engineering decisions. Pose a hard problem, such as whether to replace batch ETL with streaming before a launch, and watch the experts argue their positions before a moderator synthesises a final recommendation.
+
+![Debate Arena screenshot](docs/screenshot.png)
+
+**Live demo:** _add link here_
 
 ## Objective
 
@@ -12,26 +16,26 @@ The app runs a multi-round debate driven by distinct expert personas. Each round
 | --- | --- |
 | Language | Python 3.10+ |
 | UI | [Streamlit](https://streamlit.io/) |
-| LLM | OpenAI (GPT-4o) or Anthropic (Claude 3.5 Sonnet) via standard API |
+| LLM | OpenAI or Anthropic APIs, with an Expert and an Economy tier for each (see below) |
 | State | Streamlit session state |
 
 ## Core Features
 
-- **Topic input** — Text area for your “hard decision” question.
-- **Four expert personas** — Fixed roles with distinct philosophies and conflict styles.
+- **Topic input:** Text area for your “hard decision” question.
+- **Four expert personas:** Fixed roles with distinct philosophies and conflict styles.
 - **Sequential debate loop**
   - **Round 1:** Each expert gives an initial take.
   - **Round 2:** Experts critique and respond to one another.
-  - **Round 3:** The moderator synthesizes the debate into a final recommendation.
-- **API configuration** — Sidebar for API key, provider tier, and model selection.
-- **Cost controls** — Capped output tokens, tightened persona word limits, and Round 2–3 transcript truncation keep spend down without changing the debate structure.
+  - **Round 3:** The moderator synthesises the debate into a final recommendation.
+- **API configuration:** Sidebar for API key, provider tier, and model selection.
+- **Cost controls:** Capped output tokens, tightened persona word limits, and Round 2–3 transcript truncation keep spend down without changing the debate structure.
 
 ## Expert Personas
 
 | Role | Philosophy (summary) |
 | --- | --- |
 | **Pragmatic Architect** | Maintainable, scalable, readable code; opposes hacky stacks and tech debt |
-| **Move-Fast Engineer** | Ship today, optimize later; frustrated by over-engineering |
+| **Move-Fast Engineer** | Ship today, optimise later; frustrated by over-engineering |
 | **Data Scientist** | Data accuracy and model performance above all; skeptical of code-heavy fixes |
 | **Reliability Lead** | If it’s not secure, it’s not ready; flags vulnerabilities and cost |
 | **Moderator** | Neutral synthesis with trade-offs and next steps (Round 3 only) |
@@ -49,19 +53,19 @@ Each provider offers an **Expert** and an **Economy** tier, selectable in the si
 
 Selecting a tier sets the sidebar **Model** field to that tier's default; you can still type a different model id to override it.
 
-Cost per full debate (9 calls) is kept down by:
+Tightening the prompts and outputs roughly halved the cost of a full debate (9 calls). Cost is kept down by:
 
 - Capping output tokens per call (512 for experts, 768 for the moderator).
 - Tighter persona word limits (120–180 words for experts, ≤350 for the moderator).
 - Truncating each speaker's block to 800 characters when replaying Round 1/Round 2 transcripts into later prompts (the on-screen transcript itself is never truncated).
 
-After a debate completes, the sidebar shows a rough **Estimated cost** based on token usage reported by the provider — treat it as a ballpark, not a bill; check your provider dashboard for actual spend.
+After a debate completes, the sidebar shows a rough **Estimated cost** based on token usage reported by the provider ; treat it as a ballpark, not a bill; check your provider dashboard for actual spend.
 
 ## UI Layout
 
-- **Sidebar** — Provider tier, API key, model override, start button, debate status, and estimated cost.
-- **Main area** — Topic input and scrollable debate transcript (color-coded by persona).
-- **Bottom** — Final synthesis in a bordered panel after the moderator round.
+- **Sidebar:** Provider tier, API key, model override, start button, debate status, and estimated cost.
+- **Main area:** Topic input and scrollable debate transcript (colour-coded by persona).
+- **Bottom:** Final synthesis in a bordered panel after the moderator round.
 
 ## Getting Started
 
@@ -84,6 +88,8 @@ streamlit run app.py
 ```
 
 Configure your provider and API key in the sidebar, enter a decision topic, and click **Start debate**.
+
+**About API keys:** your key is entered in the sidebar and held only in the Streamlit session for that run. It is never written to disk, logged or committed to the repo.
 
 **Tests** (optional)
 
@@ -113,7 +119,8 @@ pytest tests/
 | `Documentation/PRDs/Phase-3c_Custom-Agents-PRD.md` | Phase 3c custom agents (planned) |
 | `Documentation/PRDs/Phase-4a_Continue-Conversation-PRD.md` | Phase 4a continue conversation (planned) |
 | `README.md` | This file |
+| `LICENSE` | MIT Licence |
 
-## License
+## Licence
 
-Add a license file when you are ready to publish the project.
+Released under the MIT Licence. See `LICENSE` for details.

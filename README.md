@@ -2,9 +2,9 @@
 
 A local Streamlit application that simulates a structured debate between four domain expert agents to help you work through complex engineering decisions. Pose a hard problem, such as whether to replace batch ETL with streaming before a launch, and watch the experts argue their positions before a moderator synthesises a final recommendation.
 
-![Debate Arena screenshot](docs/screenshot.png)
+![Debate Arena screenshot](Documentation/screenshot.png)
 
-**Live demo:** _add link here_
+**Live demo:** https://www.loom.com/share/c6d804152d9043bb9f65491fa87d2877
 
 ## Objective
 
